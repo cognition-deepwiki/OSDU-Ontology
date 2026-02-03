@@ -1,7 +1,7 @@
 import argparse
 import os
 from src.json_utils import *
-from src.ttl_utils import assemble_ttl
+from src.ttl_utils import assemble_ontology
 from src.kg_rep import *
 from src.str_utils import *
 from src.metrics_calc import *
@@ -58,6 +58,14 @@ def __main__():
     parser.add_argument(
         "-m", "--report_metrics", required=False, default=False, action="store_true"
     )
+    parser.add_argument(
+        "-f",
+        "--format",
+        required=False,
+        default="turtle",
+        choices=['turtle', 'xml', 'n3', 'nt', 'json-ld'],
+        help="Output format for ontology (turtle, xml, n3, nt, json-ld)",
+    )
 
     args = parser.parse_args()
 
@@ -84,13 +92,14 @@ def __main__():
     add_array_property_restriction("System", "acl", min_card=1)
     add_array_property_restriction("System", "legal", min_card=1)
 
-    # Assemble ttl file using ontology dictionary
-    assemble_ttl(
+    # Assemble ontology file using ontology dictionary
+    assemble_ontology(
         CLASS_ONTOLOGY_DICT,
         PROP_ONTOLOGY_DICT,
         URL_TO_CLASSNAME_DICT,
         ARRAY_PROPERTIES_DICT,
         dest_filepath=args.dest,
+        output_format=args.format,
         write_file=(not args.report_metrics),
     )
 
